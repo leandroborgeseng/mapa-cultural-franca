@@ -1,0 +1,43 @@
+# Sobe banco + site. No Coolify: "Docker Compose" apontando para este arquivo,
+# e preencha as variáveis na aba Environment.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mapacultural
+      POSTGRES_USER: mapa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mapa -d mapacultural"]
+      interval: 10s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://mapa:${POSTGRES_PASSWORD}@db:5432/mapacultural
+      APP_URL: ${APP_URL:?defina APP_URL, ex. https://mapacultural.franca.sp.gov.br}
+      SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET (openssl rand -hex 32)}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      PRAZO_ANALISE_DIAS: ${PRAZO_ANALISE_DIAS:-5}
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  uploads:

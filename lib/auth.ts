@@ -1,0 +1,102 @@
+import 'server-only';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { SignJWT, jwtVerify } from 'jose';
+import { createHash, randomBytes } from 'node:crypto';
+import { sql } from './db';
+import { APP_URL } from './util';
+
+export type User = { id: string; email: string; role: 'user' | 'moderator' | 'admin' };
+
+const COOKIE = 'mc_session';
+const SESSION_DAYS = 30;
+
+function secret() {
+  const s = process.env.SESSION_SECRET;
+  if (!s || s.length < 24) {
+    if (process.env.NODE_ENV === 'production') throw new Error('SESSION_SECRET ausente ou curto demais');
+    return new TextEncoder().encode('segredo-de-desenvolvimento-nao-usar-em-producao');
+  }
+  return new TextEncoder().encode(s);
+}
+
+const hash = (t: string) => createHash('sha256').update(t).digest('hex');
+
+export async function createLoginLink(email: string): Promise<string> {
+  const token = randomBytes(32).toString('base64url');
+  await sql`insert into login_tokens (token_hash, email, expires_at)
+            values (${hash(token)}, ${email}, now() + interval '30 minutes')`;
+  await sql`delete from login_tokens where expires_at < now() - interval '1 day'`;
+  return `${APP_URL}/entrar/verificar?token=${token}`;
+}
+
+/** Consome o token e devolve o usuário (criando-o se for o primeiro acesso). */
+export async function consumeLoginToken(token: string): Promise<User | null> {
+  const rows = await sql`
+    update login_tokens set used_at = now()
+    where token_hash = ${hash(token)} and used_at is null and expires_at > now()
+    returning email`;
+  if (!rows.length) return null;
+  const email = String(rows[0].email);
+  const admins = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase());
+  const role = admins.includes(email) ? 'admin' : 'user';
+  const [u] = await sql`
+    insert into users (email, role, last_login_at) values (${email}, ${role}, now())
+    on conflict (email) do update set last_login_at = now(),
+      role = case when ${role} = 'admin' then 'admin' else users.role end
+    returning id, email, role`;
+  return u as unknown as User;
+}
+
+export async function startSession(userId: string) {
+  const jwt = await new SignJWT({ sub: userId })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_DAYS}d`)
+    .sign(secret());
+  (await cookies()).set(COOKIE, jwt, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: APP_URL.startsWith('https://'),
+    path: '/',
+    maxAge: SESSION_DAYS * 86400,
+  });
+}
+
+export async function endSession() {
+  (await cookies()).delete(COOKIE);
+}
+
+export async function getUser(): Promise<User | null> {
+  const c = (await cookies()).get(COOKIE)?.value;
+  if (!c) return null;
+  try {
+    const { payload } = await jwtVerify(c, secret());
+    if (!payload.sub) return null;
+    const rows = await sql`select id, email, role from users where id = ${payload.sub}`;
+    return (rows[0] as unknown as User) || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function requireUser(): Promise<User> {
+  const u = await getUser();
+  if (!u) redirect('/entrar');
+  return u;
+}
+
+export const isModerator = (u: User | null) => !!u && (u.role === 'moderator' || u.role === 'admin');
+
+export async function requireModerator(): Promise<User> {
+  const u = await getUser();
+  if (!u) redirect('/entrar?voltar=/painel');
+  if (!isModerator(u)) redirect('/');
+  return u;
+}
+
+export async function requireAdmin(): Promise<User> {
+  const u = await requireModerator();
+  if (u.role !== 'admin') redirect('/painel');
+  return u;
+}
