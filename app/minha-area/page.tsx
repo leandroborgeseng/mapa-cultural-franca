@@ -12,11 +12,11 @@ import { logout } from '../entrar/actions';
 export const metadata: Metadata = { title: 'Minha área', robots: { index: false } };
 
 const TONE: Record<string, { box: string; chip: string; title: string; text: string }> = {
-  draft: { box: 'var(--bg)', chip: 'chip-gray', title: 'Seu cadastro ainda não foi enviado', text: 'Complete as etapas e envie para análise da Secretaria de Cultura.' },
-  pending: { box: '#f5f9ff', chip: '', title: 'Recebemos seu cadastro', text: `A Secretaria de Cultura vai conferir suas informações em até ${PRAZO} dias úteis. Você recebe a resposta por e-mail e também aqui.` },
-  changes_requested: { box: '#fffbeb', chip: 'chip-amber', title: 'Falta pouco: a Secretaria pediu um ajuste', text: 'Corrija os pontos abaixo e reenvie. Seu cadastro volta para a fila de análise.' },
-  rejected: { box: '#fff7f7', chip: 'chip-red', title: 'Seu cadastro não foi aprovado', text: 'Veja abaixo o motivo informado pela Secretaria. Se houver engano, você pode corrigir e reenviar.' },
-  approved: { box: '#f4fbf7', chip: 'chip-green', title: 'Seu perfil está no ar', text: 'Qualquer pessoa já encontra você na busca e no mapa. Se você editar o perfil, a versão atual continua no ar até a nova ser aprovada.' },
+  draft: { box: 'var(--canvas)', chip: 'chip-gray', title: 'Seu cadastro ainda não foi enviado', text: 'Complete as etapas e envie para análise da Secretaria de Cultura.' },
+  pending: { box: 'var(--brand-soft)', chip: '', title: 'Recebemos seu cadastro', text: `A Secretaria de Cultura vai conferir suas informações em até ${PRAZO} dias úteis. Você recebe a resposta por e-mail e também aqui.` },
+  changes_requested: { box: 'var(--warn-bg)', chip: 'chip-amber', title: 'Falta pouco: a Secretaria pediu um ajuste', text: 'Corrija os pontos abaixo e reenvie. Seu cadastro volta para a fila de análise.' },
+  rejected: { box: 'var(--danger-bg)', chip: 'chip-red', title: 'Seu cadastro não foi aprovado', text: 'Veja abaixo o motivo informado pela Secretaria. Se houver engano, você pode corrigir e reenviar.' },
+  approved: { box: 'var(--ok-bg)', chip: 'chip-green', title: 'Seu perfil está no ar', text: 'Qualquer pessoa já encontra você na busca e no mapa. Se você editar o perfil, a versão atual continua no ar até a nova ser aprovada.' },
 };
 
 export default async function MinhaArea({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -113,7 +113,7 @@ export default async function MinhaArea({ searchParams }: { searchParams: Promis
                   {history.map((h, i) => (
                     <div key={i} style={{ display: 'grid', gridTemplateColumns: '150px 14px minmax(0,1fr)', gap: 10 }}>
                       <span className="xs muted" style={{ textAlign: 'right' }}>{fmtDate(h.created_at, true)}</span>
-                      <span style={{ width: 12, height: 12, marginTop: 6, borderRadius: '50%', background: h.kind === 'decision' ? (h.text === 'approved' ? '#198754' : '#d97706') : 'var(--blue)' }} />
+                      <span style={{ width: 12, height: 12, marginTop: 6, borderRadius: '50%', background: h.kind === 'decision' ? (h.text === 'approved' ? 'var(--ok)' : 'var(--warn)') : 'var(--brand)' }} />
                       <span>{h.kind === 'decision' ? decisionLabel[h.text] || h.text : h.text.charAt(0).toUpperCase() + h.text.slice(1)}</span>
                     </div>
                   ))}

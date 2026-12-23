@@ -40,7 +40,7 @@ export default function PhotoManager({ photos, avatar, cover, max }: Props) {
       <div
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); upload(e.dataTransfer.files); }}
-        style={{ minHeight: 120, borderRadius: 10, background: 'var(--bg)', border: '2px dashed #9ca3af', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 16, textAlign: 'center' }}
+        style={{ minHeight: 120, borderRadius: 10, background: 'var(--surface)', border: '2px dashed var(--off)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 16, textAlign: 'center' }}
       >
         <label className="btn btn-outline" style={{ cursor: busy ? 'wait' : 'pointer' }}>
           {busy ? 'Enviando…' : 'Escolher fotos'}
@@ -53,7 +53,7 @@ export default function PhotoManager({ photos, avatar, cover, max }: Props) {
       {photos.length > 0 && (
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 }}>
           {photos.map((id) => (
-            <div key={id} className="stack" style={{ gap: 6, border: '1px solid var(--line)', borderRadius: 10, padding: 8, background: '#fff' }}>
+            <div key={id} className="stack" style={{ gap: 6, border: '1px solid var(--line)', borderRadius: 10, padding: 8, background: 'var(--surface)' }}>
               <img src={`/media/${id}_t.webp`} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 6 }} />
               <div className="row-sm">
                 {avatar === id && <span className="chip">Foto de perfil</span>}

@@ -41,7 +41,7 @@ export default async function MeusDados({ searchParams }: { searchParams: Promis
           </section>
         )}
 
-        <section className="card stack" style={{ borderColor: '#f5c2c0' }}>
+        <section className="card stack" style={{ borderColor: 'var(--danger-line)' }}>
           <h2>Excluir minha conta</h2>
           <p className="muted">Apaga seu cadastro, suas fotos e seu perfil público. Não dá para desfazer.</p>
           <form action={deleteAccount} className="stack" style={{ maxWidth: 420 }}>

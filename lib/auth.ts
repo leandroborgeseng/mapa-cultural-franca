@@ -86,6 +86,37 @@ export async function requireUser(): Promise<User> {
   return u;
 }
 
+export type DemoRole = 'admin' | 'moderator' | 'user';
+
+const DEMO_EMAIL_BY_ROLE: Record<DemoRole, string> = {
+  admin: 'admin.demo@franca.sp.gov.br',
+  moderator: 'moderador.demo@franca.sp.gov.br',
+  user: 'artista.demo@franca.sp.gov.br',
+};
+
+function adminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+}
+
+/** Cria ou atualiza usuário de demonstração (somente e-mails fixos do demo). */
+export async function ensureDemoUser(role: DemoRole): Promise<User> {
+  if (process.env.DEMO_MODE !== 'true') throw new Error('Forbidden');
+  if (!DEMO_EMAIL_BY_ROLE[role]) throw new Error('Invalid demo role');
+  const email = DEMO_EMAIL_BY_ROLE[role];
+  const finalRole = adminEmails().includes(email) ? 'admin' : role;
+  const [u] = await sql`
+    insert into users (email, role, last_login_at) values (${email}, ${finalRole}, now())
+    on conflict (email) do update set last_login_at = now(), role = ${finalRole}
+    returning id, email, role`;
+  return u as unknown as User;
+}
+
+export function demoRedirectPath(user: User, voltar?: string): string {
+  const back = voltar?.startsWith('/') && !voltar.startsWith('//') ? voltar : null;
+  if (back) return back;
+  return user.role === 'user' ? '/minha-area' : '/painel';
+}
+
 export const isModerator = (u: User | null) => !!u && (u.role === 'moderator' || u.role === 'admin');
 
 export async function requireModerator(): Promise<User> {

@@ -1,6 +1,21 @@
 import type { Metadata, Viewport } from 'next';
+import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import './globals.css';
 import { APP_URL } from '@/lib/util';
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
@@ -10,12 +25,12 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'Mapa Cultural de Franca', locale: 'pt_BR', type: 'website' },
 };
 
-export const viewport: Viewport = { themeColor: '#0066cc', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#0066CC', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <body>{children}</body>
+    <html lang="pt-BR" className={`${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
+      <body data-densidade="cidadao">{children}</body>
     </html>
   );
 }

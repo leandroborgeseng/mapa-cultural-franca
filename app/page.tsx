@@ -8,8 +8,6 @@ import { PRAZO, fmtInt } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
 
-const PAL = [['#EAF2FF', '#0B5BB0'], ['#FFF5E8', '#8A4B00'], ['#EAF8F0', '#146C43'], ['#F3EEFF', '#5B3CB0'], ['#FDE8EF', '#A3264F'], ['#E6F6F7', '#0E6670']];
-
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const [st, recent, bairros] = await Promise.all([stats(), searchProfiles({}, 4), allBairros()]);
@@ -20,16 +18,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <SiteHeader current="inicio" />
       <main id="conteudo">
         {sp.excluido && <div className="container" style={{ paddingTop: 16 }}><div className="ok">Sua conta foi excluída.</div></div>}
-        <section style={{ background: 'var(--blue-soft)', borderBottom: '1px solid var(--blue-line)' }}>
+        <section className="hero-gradient" style={{ borderBottom: '1px solid rgba(255,255,255,.15)' }}>
           <div className="container stack" style={{ padding: '48px 24px 40px', gap: 20 }}>
-            <h1 style={{ fontSize: 'clamp(32px, 5vw, 44px)', fontWeight: 800, lineHeight: 1.15, color: 'var(--navy)', maxWidth: 760 }}>
+            <h1 style={{ fontSize: 'clamp(32px, 5vw, 44px)', fontWeight: 800, lineHeight: 1.15, color: '#fff', maxWidth: 760 }}>
               Encontre quem faz a cultura de Franca
             </h1>
-            <p style={{ fontSize: 18, color: '#334155', maxWidth: 680 }}>
+            <p style={{ fontSize: 18, color: 'rgba(255,255,255,.9)', maxWidth: 680 }}>
               Músicos, atores, artesãos, produtores, técnicos e mestres da cultura popular, com cadastro aprovado pela Secretaria de Cultura.
               Busque, conheça o trabalho e entre em contato direto.
             </p>
-            <form role="search" action="/profissionais" className="row-sm" style={{ maxWidth: 820, background: '#fff', border: '1px solid var(--blue-line)', borderRadius: 12, padding: 8, boxShadow: '0 1px 3px rgba(0,0,0,.08)' }}>
+            <form role="search" action="/profissionais" className="row-sm" style={{ maxWidth: 820, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 14, padding: 8, boxShadow: 'var(--sh-sm)' }}>
               <label style={{ flex: '999 1 280px' }}>
                 <span className="sr-only">O que você procura</span>
                 <input type="search" name="q" className="input" style={{ border: 0, minHeight: 48 }} placeholder="Nome, linguagem ou serviço (ex.: samba, teatro infantil, couro)" />
@@ -60,9 +58,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <Link href="/profissionais" style={{ fontWeight: 600 }}>Ver todos os profissionais</Link>
             </div>
             <div className="grid g-langs">
-              {topLangs.map((l, i) => (
+              {topLangs.map((l) => (
                 <Link key={l.id} href={`/profissionais?ling=${l.id}`} className="pcard" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: '12px 14px', boxShadow: 'none' }}>
-                  <span style={{ flex: 'none', width: 36, height: 36, borderRadius: 10, background: PAL[i % 6][0], color: PAL[i % 6][1], display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800 }}>
+                  <span style={{ flex: 'none', width: 36, height: 36, borderRadius: 10, background: 'var(--brand-soft)', color: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800 }}>
                     {l.name.slice(0, 2).toUpperCase()}
                   </span>
                   <span className="stack" style={{ gap: 0, lineHeight: 1.3 }}>
@@ -112,8 +110,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 ['Seu perfil vai ao ar', 'Na busca, no mapa e com link próprio para divulgar.'],
               ].map(([t, x], i) => (
                 <li key={t} className="row-sm" style={{ alignItems: 'flex-start', flexWrap: 'nowrap', gap: 12, padding: 12, borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--line)' }}>
-                  <span style={{ flex: 'none', width: 32, height: 32, borderRadius: '50%', background: 'var(--blue)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>{i + 1}</span>
-                  <span className="stack" style={{ gap: 0 }}><strong className="small" style={{ fontSize: 15 }}>{t}</strong><span className="xs" style={{ color: '#4b5563' }}>{x}</span></span>
+                  <span style={{ flex: 'none', width: 32, height: 32, borderRadius: '50%', background: 'var(--brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>{i + 1}</span>
+                  <span className="stack" style={{ gap: 0 }}><strong className="small" style={{ fontSize: 15 }}>{t}</strong><span className="xs" style={{ color: 'var(--ink-2)' }}>{x}</span></span>
                 </li>
               ))}
             </ol>

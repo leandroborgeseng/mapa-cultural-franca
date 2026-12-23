@@ -24,7 +24,7 @@ export function initials(name: string): string {
   return ((parts[0]?.[0] || '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
-const PALETTE = ['#0B5BB0', '#8A4B00', '#146C43', '#5B3CB0', '#A3264F', '#0E6670'];
+const PALETTE = ['#0066CC', '#1E7BD6', '#15924E', '#B5680A', '#005BB5', '#C2410C'];
 export function colorFor(key: string): string {
   let h = 0;
   for (const c of key || '') h = (h * 31 + c.charCodeAt(0)) >>> 0;
