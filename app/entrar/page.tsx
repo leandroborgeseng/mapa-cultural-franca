@@ -4,6 +4,8 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import { getUser } from '@/lib/auth';
 import LoginForm from './LoginForm';
+import { smtpConfigured } from '@/lib/mail';
+import { DEMO_MODE } from '@/lib/util';
 
 export const metadata: Metadata = { title: 'Entrar' };
 
@@ -28,7 +30,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
           {sp.erro === 'link' && (
             <div className="err" role="alert">Esse link de acesso expirou ou já foi usado. Peça um novo abaixo.</div>
           )}
-          <LoginForm voltar={sp.voltar} />
+          <LoginForm voltar={sp.voltar} demo={DEMO_MODE && !smtpConfigured()} />
         </div>
       </main>
       <SiteFooter />

@@ -32,6 +32,7 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
       DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_CODE: ${DEMO_CODE:-}
       PRAZO_ANALISE_DIAS: ${PRAZO_ANALISE_DIAS:-5}
     volumes:
       - uploads:/data/uploads

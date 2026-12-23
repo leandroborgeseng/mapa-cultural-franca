@@ -3,7 +3,16 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createLoginLink } from '@/lib/auth';
 import { sendMail, smtpConfigured } from '@/lib/mail';
+import { timingSafeEqual } from 'node:crypto';
 import { DEMO_MODE, rateLimit } from '@/lib/util';
+
+function codeOk(given: string): boolean {
+  const expected = process.env.DEMO_CODE || '';
+  if (expected.length < 6) return false; // sem código configurado, o modo demonstração não libera ninguém
+  const a = Buffer.from(given.trim());
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export type LoginState = { error?: string; sent?: string; demoLink?: string };
 
@@ -17,13 +26,23 @@ export async function requestLogin(_prev: LoginState, form: FormData): Promise<L
   if (!rateLimit(`login:${email}`, 5, 15 * 60_000) || !rateLimit(`login-ip:${ip}`, 20, 15 * 60_000)) {
     return { error: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.' };
   }
-  let link = await createLoginLink(email);
-  if (back.startsWith('/') && !back.startsWith('//')) link += `&voltar=${encodeURIComponent(back)}`;
+  const makeLink = async () => {
+    let link = await createLoginLink(email);
+    if (back.startsWith('/') && !back.startsWith('//')) link += `&voltar=${encodeURIComponent(back)}`;
+    return link;
+  };
 
   if (!smtpConfigured()) {
-    if (DEMO_MODE) return { sent: email, demoLink: link };
+    if (DEMO_MODE) {
+      // Demonstração sem e-mail: o link só aparece para quem tem o código de acesso repassado pela Secretaria
+      if (!codeOk(String(form.get('codigo') || ''))) {
+        return { error: 'Código de acesso da demonstração incorreto. Peça o código à Secretaria de Cultura.' };
+      }
+      return { sent: email, demoLink: await makeLink() };
+    }
     return { error: 'O envio de e-mails ainda não foi configurado. Avise a Secretaria de Cultura.' };
   }
+  const link = await makeLink();
   const ok = await sendMail(
     email,
     'Seu link de acesso ao Mapa Cultural de Franca',

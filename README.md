@@ -61,6 +61,16 @@ Volumes que precisam de **backup**: `pgdata` (banco) e `uploads` (fotos).
 
 Sem Coolify: `docker compose up -d --build` com as mesmas variáveis num arquivo `.env`.
 
+### Fase de testes com o departamento (sem e-mail configurado)
+
+Enquanto não houver SMTP, suba em modo demonstração:
+
+- `DEMO_MODE=true` e `DEMO_CODE=<código com 6+ caracteres>`
+- Na tela de login aparece o campo “Código de acesso da demonstração”. Só quem tiver o código recebe o link na tela.
+- Repasse o código apenas a quem vai testar. Sem `DEMO_CODE`, ninguém consegue entrar.
+- Para popular com exemplos: `docker compose exec app node scripts/seed-demo.mjs`
+- Ao ir para produção: configure o SMTP, mude para `DEMO_MODE=false` e apague os exemplos.
+
 ## Antes de abrir ao público
 
 - [ ] Conferir as **coordenadas dos bairros** em Painel › Bairros (as iniciais são aproximadas) ou importar a camada oficial
