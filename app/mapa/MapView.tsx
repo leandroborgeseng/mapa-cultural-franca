@@ -41,16 +41,16 @@ export default function MapView({ points, ling }: { points: Point[]; ling?: numb
       btn.setAttribute('aria-label', `${p.name}: ${p.qtd} ${p.qtd === 1 ? 'perfil' : 'perfis'}`);
       const pop = el('div', {}, { display: 'flex', flexDirection: 'column', gap: '8px' });
       const head = el('div', {}, { display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'baseline' });
-      head.append(el('strong', { textContent: p.name }, { fontSize: '16px' }), el('span', { textContent: `${p.qtd} ${p.qtd === 1 ? 'perfil' : 'perfis'}` }, { fontSize: '13px', color: '#6b7280' }));
+      head.append(el('strong', { textContent: p.name }, { fontSize: '16px', color: '#0F1B2D' }), el('span', { textContent: `${p.qtd} ${p.qtd === 1 ? 'perfil' : 'perfis'}` }, { fontSize: '13px', color: '#5B6B82' }));
       pop.append(head);
       for (const person of p.people.slice(0, 5)) {
-        const a = el('a', { href: `/p/${person.slug}` }, { display: 'flex', flexDirection: 'column', textDecoration: 'none', color: '#1f2937', lineHeight: '1.3' });
+        const a = el('a', { href: `/p/${person.slug}` }, { display: 'flex', flexDirection: 'column', textDecoration: 'none', color: '#0F1B2D', lineHeight: '1.3' });
         a.append(el('span', { textContent: person.name }, { fontWeight: '600', fontSize: '14px' }));
-        if (person.tagline) a.append(el('span', { textContent: person.tagline }, { fontSize: '12px', color: '#6b7280' }));
+        if (person.tagline) a.append(el('span', { textContent: person.tagline }, { fontSize: '12px', color: '#5B6B82' }));
         pop.append(a);
       }
       pop.append(el('a', { href: `/profissionais?bairro=${p.id}${ling ? `&ling=${ling}` : ''}`, textContent: p.qtd > 5 ? `Ver os ${p.qtd} de ${p.name}` : 'Ver na lista' }, {
-        display: 'block', textAlign: 'center', padding: '8px 12px', borderRadius: '8px', background: '#0066cc', color: '#fff', fontWeight: '600', fontSize: '14px', textDecoration: 'none',
+        display: 'block', textAlign: 'center', padding: '8px 12px', borderRadius: '8px', background: '#0066CC', color: '#fff', fontWeight: '600', fontSize: '14px', textDecoration: 'none',
       }));
       new maplibregl.Marker({ element: btn }).setLngLat([p.lng, p.lat]).setPopup(new maplibregl.Popup({ offset: size / 2 + 4, maxWidth: '300px' }).setDOMContent(pop)).addTo(map);
     }

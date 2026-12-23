@@ -69,7 +69,7 @@ export default async function Perfil({ params, searchParams }: { params: Promise
 
   const d = p.d;
   const url = `${APP_URL}/p/${p.slug}`;
-  const qr = await QRCode.toString(url, { type: 'svg', margin: 1, width: 132, color: { dark: '#1F2937', light: '#FFFFFF' } });
+  const qr = await QRCode.toString(url, { type: 'svg', margin: 1, width: 132, color: { dark: '#0F1B2D', light: '#FFFFFF' } });
   const embed = videoEmbed(d.video);
   const gallery = (d.photos || []).filter((x) => x !== d.cover);
   const contacts = CONTACTS.filter((c) => d.contacts?.[c.key]?.pub && d.contacts?.[c.key]?.v);
@@ -91,7 +91,7 @@ export default async function Perfil({ params, searchParams }: { params: Promise
           {d.cover ? (
             <img src={`/media/${d.cover}.webp`} alt="" style={{ width: '100%', height: 240, objectFit: 'cover' }} />
           ) : (
-            <div style={{ height: 140, background: 'linear-gradient(90deg, var(--blue-soft), var(--blue-line))' }} />
+            <div style={{ height: 140, background: 'var(--gradient-brand)' }} />
           )}
           <div className="row between" style={{ padding: '0 24px 22px', alignItems: 'flex-end' }}>
             <div className="row" style={{ alignItems: 'flex-end', gap: 18 }}>
@@ -100,7 +100,7 @@ export default async function Perfil({ params, searchParams }: { params: Promise
               </span>
               <div className="stack" style={{ gap: 4 }}>
                 <h1 style={{ fontSize: 30, fontWeight: 800 }}>{d.name}</h1>
-                {d.tagline && <span style={{ color: '#4b5563' }}>{d.tagline}</span>}
+                {d.tagline && <span style={{ color: 'var(--ink-2)' }}>{d.tagline}</span>}
                 <div className="row-sm" style={{ gap: 6 }}>
                   <span className="chip chip-green">✓ Cadastro aprovado pela Secretaria</span>
                   {p.langs.map((l) => <Link key={l.id} href={`/profissionais?ling=${l.id}`} className="chip" style={{ textDecoration: 'none' }}>{l.name}</Link>)}

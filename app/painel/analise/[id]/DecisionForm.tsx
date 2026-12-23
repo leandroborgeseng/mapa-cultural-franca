@@ -4,9 +4,9 @@ import { decide } from '../../actions';
 
 type Tpl = { key: string; label: string; decision: 'changes_requested' | 'rejected'; text: string };
 const OPTS = [
-  { key: 'approved', label: 'Aprovar e publicar', color: '#146C43', bg: '#EAF8F0', btn: 'btn-green' },
-  { key: 'changes_requested', label: 'Pedir ajuste', color: '#8A4B00', bg: '#FFFBEB', btn: 'btn-amber' },
-  { key: 'rejected', label: 'Recusar', color: '#B42318', bg: '#FFF7F7', btn: 'btn-red' },
+  { key: 'approved', label: 'Aprovar e publicar', color: '#15924E', bg: '#E5F4EB', btn: 'btn-green' },
+  { key: 'changes_requested', label: 'Pedir ajuste', color: '#B5680A', bg: '#FBF0DD', btn: 'btn-amber' },
+  { key: 'rejected', label: 'Recusar', color: '#D62B2B', bg: '#FBE9E9', btn: 'btn-red' },
 ] as const;
 
 export default function DecisionForm({ id, templates, isUpdate }: { id: string; templates: Tpl[]; isUpdate: boolean }) {

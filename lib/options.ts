@@ -7,11 +7,11 @@ export const OFFERS: { key: string; label: string; desc: string }[] = [
 export const offerLabel = (k: string) => OFFERS.find((o) => o.key === k)?.label || k;
 
 export const CONTACTS: { key: ContactKey; label: string; placeholder: string; color: string }[] = [
-  { key: 'whatsapp', label: 'WhatsApp', placeholder: '(16) 9 9999-9999', color: '#146C43' },
-  { key: 'instagram', label: 'Instagram', placeholder: '@seuperfil', color: '#A3264F' },
-  { key: 'email', label: 'E-mail', placeholder: 'voce@exemplo.com', color: '#0B5BB0' },
-  { key: 'phone', label: 'Telefone', placeholder: '(16) 3333-3333', color: '#4B5563' },
-  { key: 'site', label: 'Site ou outra rede', placeholder: 'https://…', color: '#5B3CB0' },
+  { key: 'whatsapp', label: 'WhatsApp', placeholder: '(16) 9 9999-9999', color: '#15924E' },
+  { key: 'instagram', label: 'Instagram', placeholder: '@seuperfil', color: '#005BB5' },
+  { key: 'email', label: 'E-mail', placeholder: 'voce@exemplo.com', color: '#0066CC' },
+  { key: 'phone', label: 'Telefone', placeholder: '(16) 3333-3333', color: '#5B6B82' },
+  { key: 'site', label: 'Site ou outra rede', placeholder: 'https://…', color: '#1E7BD6' },
 ];
 export type ContactKey = 'whatsapp' | 'instagram' | 'email' | 'phone' | 'site';
 

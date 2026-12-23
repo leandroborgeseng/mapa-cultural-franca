@@ -44,6 +44,7 @@ export default async function Profissionais({ searchParams }: { searchParams: Pr
       <main id="conteudo" className="container page stack">
         <div className="row between" style={{ alignItems: 'flex-end' }}>
           <div className="stack" style={{ gap: 0 }}>
+            <p className="kicker">Busca pública</p>
             <h1>Profissionais da cultura</h1>
             <span className="muted">Todos os perfis foram conferidos pela Secretaria de Cultura antes de aparecer aqui.</span>
           </div>
@@ -92,10 +93,10 @@ export default async function Profissionais({ searchParams }: { searchParams: Pr
               <span style={{ fontWeight: 600 }} role="status">
                 {res.total} {res.total === 1 ? 'resultado' : 'resultados'}
               </span>
-              <div className="row-sm small">
-                Ordenar:
-                <Link href={qs({ ordem: undefined, pagina: undefined })} aria-current={ordem !== 'nome' ? 'true' : undefined} style={{ fontWeight: ordem !== 'nome' ? 700 : 400 }}>mais recentes</Link>
-                <Link href={qs({ ordem: 'nome', pagina: undefined })} aria-current={ordem === 'nome' ? 'true' : undefined} style={{ fontWeight: ordem === 'nome' ? 700 : 400 }}>nome (A–Z)</Link>
+              <div className="row-sm small" style={{ gap: 6 }}>
+                <span className="muted">Ordenar:</span>
+                <Link href={qs({ ordem: undefined, pagina: undefined })} className="ds-badge" aria-current={ordem !== 'nome' ? 'true' : undefined} style={{ borderColor: ordem !== 'nome' ? 'var(--brand)' : 'var(--line)', background: ordem !== 'nome' ? 'var(--brand-soft)' : 'var(--surface)', color: ordem !== 'nome' ? 'var(--brand)' : 'var(--muted)' }}>mais recentes</Link>
+                <Link href={qs({ ordem: 'nome', pagina: undefined })} className="ds-badge" aria-current={ordem === 'nome' ? 'true' : undefined} style={{ borderColor: ordem === 'nome' ? 'var(--brand)' : 'var(--line)', background: ordem === 'nome' ? 'var(--brand-soft)' : 'var(--surface)', color: ordem === 'nome' ? 'var(--brand)' : 'var(--muted)' }}>nome (A–Z)</Link>
               </div>
             </div>
             {res.rows.length ? (
@@ -103,9 +104,9 @@ export default async function Profissionais({ searchParams }: { searchParams: Pr
                 {res.rows.map((p) => <ProfileCard key={p.id} p={p} />)}
               </div>
             ) : (
-              <div className="card stack">
-                <strong>Nenhum perfil encontrado.</strong>
-                <span className="muted">Tente outra palavra ou tire alguns filtros.</span>
+              <div className="ds-vazio stack" style={{ gap: 8 }}>
+                <strong style={{ color: 'var(--ink)' }}>Nenhum perfil encontrado.</strong>
+                <span>Tente outra palavra ou tire alguns filtros.</span>
               </div>
             )}
             {res.pages > 1 && (

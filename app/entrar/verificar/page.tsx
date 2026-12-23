@@ -23,9 +23,10 @@ export default async function Verificar({ searchParams }: { searchParams: Promis
     <>
       <SiteHeader />
       <main id="conteudo" className="container page" style={{ maxWidth: 560 }}>
-        <form action={confirmar} className="card stack">
-          <h1>Confirmar acesso</h1>
-          <p className="muted">Clique no botão para entrar no Mapa Cultural de Franca.</p>
+        <form action={confirmar} className="card stack" style={{ borderRadius: 'var(--r-card)', boxShadow: 'var(--sh-sm)' }}>
+          <p className="kicker">Acesso</p>
+          <h1 style={{ margin: 0 }}>Confirmar acesso</h1>
+          <p className="muted" style={{ margin: 0 }}>Clique no botão para entrar no Mapa Cultural de Franca.</p>
           <input type="hidden" name="token" value={sp.token || ''} />
           <input type="hidden" name="voltar" value={sp.voltar || ''} />
           <button className="btn" type="submit">Entrar</button>

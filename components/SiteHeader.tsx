@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import FrancaMark from '@/components/FrancaMark';
 import { getUser, isModerator } from '@/lib/auth';
-import { DEMO_MODE } from '@/lib/util';
+import DemoSwitcher from '@/components/DemoSwitcher';
 
 const LINKS = [
   { href: '/', label: 'Início', key: 'inicio' },
@@ -14,13 +15,18 @@ export default async function SiteHeader({ current }: { current?: string }) {
   const user = await getUser();
   return (
     <>
-      <a href="#conteudo" className="skip">Pular para o conteúdo</a>
-      {DEMO_MODE && <div className="demo-bar">Ambiente de demonstração: os dados podem ser apagados a qualquer momento.</div>}
+      <a href="#conteudo" className="skip">
+        Pular para o conteúdo
+      </a>
+      <DemoSwitcher />
       <header className="site-header">
         <div className="inner">
           <Link href="/" className="brand">
-            <span className="over">Prefeitura de Franca · Secretaria de Cultura</span>
-            <span className="name">Mapa Cultural</span>
+            <FrancaMark size={40} />
+            <span className="brand-text">
+              <span className="name">Mapa Cultural de Franca</span>
+              <span className="sub">Prefeitura Municipal de Franca/SP</span>
+            </span>
           </Link>
           <nav aria-label="Navegação principal" className="nav">
             {LINKS.map((l) => (
@@ -33,14 +39,22 @@ export default async function SiteHeader({ current }: { current?: string }) {
             {user ? (
               <>
                 {isModerator(user) && (
-                  <Link href="/painel" className="btn-ghost-w">Painel</Link>
+                  <Link href="/painel" className="btn-ghost-w">
+                    Painel
+                  </Link>
                 )}
-                <Link href="/minha-area" className="btn-white">Minha área</Link>
+                <Link href="/minha-area" className="btn-white">
+                  Minha área
+                </Link>
               </>
             ) : (
               <>
-                <Link href="/entrar" className="btn-ghost-w">Entrar</Link>
-                <Link href="/entrar?cadastro=1" className="btn-white">Cadastre-se</Link>
+                <Link href="/entrar" className="btn btn-outline">
+                  Entrar
+                </Link>
+                <Link href="/entrar?cadastro=1" className="btn-white">
+                  Cadastre-se
+                </Link>
               </>
             )}
           </div>
