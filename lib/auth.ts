@@ -5,6 +5,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import { createHash, randomBytes } from 'node:crypto';
 import { sql } from './db';
 import { APP_URL } from './util';
+import { initialRoleForEmail, parseAdminEmails } from './admin-policy';
 
 export type User = { id: string; email: string; role: 'user' | 'moderator' | 'admin' };
 
@@ -24,8 +25,15 @@ const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 
 export async function createLoginLink(email: string): Promise<string> {
   const token = randomBytes(32).toString('base64url');
-  await sql`insert into login_tokens (token_hash, email, expires_at)
-            values (${hash(token)}, ${email}, now() + interval '30 minutes')`;
+  const tokenHash = hash(token);
+  const normalized = email.trim().toLowerCase();
+  // Invalida tokens anteriores não usados do mesmo e-mail e emite o novo.
+  await sql.begin(async (tx) => {
+    await tx`update login_tokens set used_at = now()
+             where email = ${normalized} and used_at is null`;
+    await tx`insert into login_tokens (token_hash, email, expires_at)
+             values (${tokenHash}, ${normalized}, now() + interval '30 minutes')`;
+  });
   await sql`delete from login_tokens where expires_at < now() - interval '1 day'`;
   return `${APP_URL}/entrar/verificar?token=${token}`;
 }
@@ -37,13 +45,13 @@ export async function consumeLoginToken(token: string): Promise<User | null> {
     where token_hash = ${hash(token)} and used_at is null and expires_at > now()
     returning email`;
   if (!rows.length) return null;
-  const email = String(rows[0].email);
-  const admins = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase());
-  const role = admins.includes(email) ? 'admin' : 'user';
+  const email = String(rows[0].email).trim().toLowerCase();
+  const admins = parseAdminEmails(process.env.ADMIN_EMAILS);
+  const role = initialRoleForEmail(email, admins);
+  // ADMIN_EMAILS só define o papel na criação inicial — nunca repromove no login.
   const [u] = await sql`
     insert into users (email, role, last_login_at) values (${email}, ${role}, now())
-    on conflict (email) do update set last_login_at = now(),
-      role = case when ${role} = 'admin' then 'admin' else users.role end
+    on conflict (email) do update set last_login_at = now()
     returning id, email, role`;
   return u as unknown as User;
 }
@@ -95,7 +103,7 @@ const DEMO_EMAIL_BY_ROLE: Record<DemoRole, string> = {
 };
 
 function adminEmails(): string[] {
-  return (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return parseAdminEmails(process.env.ADMIN_EMAILS);
 }
 
 /** Cria ou atualiza usuário de demonstração (somente e-mails fixos do demo). */

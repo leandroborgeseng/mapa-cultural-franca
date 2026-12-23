@@ -72,6 +72,7 @@ export default async function PanelShell({
           <hr style={{ border: 0, borderTop: '1px solid var(--line)', width: '100%', margin: '10px 0' }} />
           <Link href="/">Ver o site público</Link>
           <Link href="/dados-abertos/profissionais.csv">Exportar perfis (CSV)</Link>
+          <Link href="/painel/inscritos-editais">Inscritos em editais (CSV)</Link>
         </nav>
         <div className="panel-main">
           <header className="panel-head">

@@ -4,8 +4,15 @@ create table if not exists users (
   id uuid primary key default gen_random_uuid(),
   email text unique not null,
   role text not null default 'user' check (role in ('user', 'moderator', 'admin')),
+  -- Preenchido quando um admin é rebaixado em Painel › Equipe (não repromover via ADMIN_EMAILS)
+  admin_demoted_at timestamptz,
   created_at timestamptz not null default now(),
   last_login_at timestamptz
+);
+
+create table if not exists schema_migrations (
+  id text primary key,
+  applied_at timestamptz not null default now()
 );
 
 -- Links de acesso por e-mail (guardamos só o hash do token)

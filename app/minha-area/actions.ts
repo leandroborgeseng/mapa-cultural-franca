@@ -9,6 +9,8 @@ import { audit, ensureProfile, missingForSubmit, photoIds, profileByUser, touchD
 import { CONTACTS, OFFERS, type ContactKey } from '@/lib/options';
 import { onlyDigits, validCNPJ, validCPF } from '@/lib/util';
 import { UPLOAD_DIR } from '@/lib/uploads';
+import { notifyNewSubmission } from '@/lib/notify-secretaria';
+import { resolveNeighborhoodId } from '@/lib/neighborhood-validate';
 
 const str = (f: FormData, k: string, max: number) => String(f.get(k) || '').trim().slice(0, max);
 
@@ -54,8 +56,12 @@ export async function saveStep(form: FormData) {
     const doc = onlyDigits(str(form, 'doc', 30));
     if (doc && !(validCPF(doc) || validCNPJ(doc))) errors.push('doc');
     else priv.doc = doc || undefined;
-    const nb = Number(form.get('neighborhood_id'));
-    d.neighborhood_id = Number.isInteger(nb) && nb > 0 ? nb : null;
+    const nbResult = await resolveNeighborhoodId(form.get('neighborhood_id'), async (id) => {
+      const [row] = await sql`select 1 from neighborhoods where id = ${id}`;
+      return Boolean(row);
+    });
+    if (nbResult.error) errors.push('neighborhood');
+    d.neighborhood_id = nbResult.id;
     const since = Number(form.get('since'));
     d.since = since >= 1900 && since <= new Date().getFullYear() ? since : null;
   } else if (step === 2) {
@@ -101,7 +107,14 @@ export async function submitForReview(form: FormData) {
   if (p.status === 'approved' && JSON.stringify(p.draft) === JSON.stringify(p.published)) redirect('/minha-area');
   await sql`update profiles set private = ${sql.json(priv as never)}, status = 'pending',
               submitted_at = now(), updated_at = now() where id = ${p.id}`;
+  const kind = p.published ? 'alteração' : 'cadastro';
   await audit(user, p.published ? 'alteração enviada para análise' : 'cadastro enviado para análise', p.id);
+  // Aviso à Secretaria: nunca quebra o fluxo principal
+  try {
+    await notifyNewSubmission(kind, p.draft.name || '', p.id);
+  } catch {
+    console.warn('[secretaria] falha ao notificar novo envio');
+  }
   redirect('/minha-area?enviado=1');
 }
 

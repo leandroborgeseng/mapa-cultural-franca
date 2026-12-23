@@ -24,6 +24,6 @@ USER app
 VOLUME ["/data/uploads"]
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s \
-  CMD node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(async r=>{const j=await r.json().catch(()=>({}));process.exit(r.ok&&j.db==='ok'?0:1)}).catch(()=>process.exit(1))"
 # Aplica o esquema do banco (idempotente) e sobe o site
 CMD ["sh", "-c", "node scripts/migrate.mjs && node server.js"]

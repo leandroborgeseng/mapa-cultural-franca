@@ -8,6 +8,7 @@
     "migrate": "node scripts/migrate.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
     "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test 'tests/**/*.test.ts'",
     "prebuild": "node scripts/copy-map-worker.mjs",
     "predev": "node scripts/copy-map-worker.mjs"
   },
