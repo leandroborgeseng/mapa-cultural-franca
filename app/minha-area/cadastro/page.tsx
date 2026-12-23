@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: 'Meu cadastro', robots: { index: fals
 const STEPS = ['Quem é você', 'O que você faz', 'Seu trabalho', 'Contatos', 'Revisar e enviar'];
 const ERRORS: Record<string, string> = {
   doc: 'O CPF ou CNPJ não é válido. Confira os números.',
+  neighborhood: 'O bairro selecionado não é válido. Escolha um bairro da lista.',
   langs: 'Escolha no máximo 3 linguagens. Guardamos as 3 primeiras.',
   terms: 'Para enviar, é preciso aceitar os termos de uso e a política de privacidade.',
   faltando: 'Ainda falta preencher alguns itens. Veja a lista abaixo.',

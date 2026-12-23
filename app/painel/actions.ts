@@ -102,7 +102,19 @@ export async function setRole(form: FormData) {
   const role = String(form.get('role') || '');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !['user', 'moderator', 'admin'].includes(role)) redirect('/painel/equipe?erro=1');
   if (email === admin.email && role !== 'admin') redirect('/painel/equipe?erro=self');
-  await sql`insert into users (email, role) values (${email}, ${role}) on conflict (email) do update set role = ${role}`;
+  const [prev] = await sql`select role from users where email = ${email}`;
+  const previousRole = prev ? String(prev.role) : null;
+  // admin_demoted_at: marca rebaixamento manual (ADMIN_EMAILS não repromove no login/migrate)
+  if (role === 'admin') {
+    await sql`insert into users (email, role, admin_demoted_at) values (${email}, 'admin', null)
+              on conflict (email) do update set role = 'admin', admin_demoted_at = null`;
+  } else if (previousRole === 'admin') {
+    await sql`insert into users (email, role, admin_demoted_at) values (${email}, ${role}, now())
+              on conflict (email) do update set role = ${role}, admin_demoted_at = now()`;
+  } else {
+    await sql`insert into users (email, role) values (${email}, ${role})
+              on conflict (email) do update set role = ${role}`;
+  }
   await audit(admin, `permissão alterada para ${role}`, null, { email });
   redirect('/painel/equipe?ok=1');
 }

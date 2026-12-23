@@ -1,6 +1,6 @@
-// Aplica o esquema e os dados iniciais. Roda automaticamente antes de `npm start`.
+// Aplica o esquema, migrations numeradas e os dados iniciais. Roda automaticamente antes de `npm start`.
 import postgres from 'postgres';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { seedBase } from '../db/seed.mjs';
@@ -27,17 +27,48 @@ for (;;) {
 
 const schema = await readFile(path.join(here, '..', 'db', 'schema.sql'), 'utf8');
 await sql.unsafe(schema);
+
+// Versionamento aditivo e idempotente (bancos que já rodaram schema.sql continuam ok)
+await sql`
+  create table if not exists schema_migrations (
+    id text primary key,
+    applied_at timestamptz not null default now()
+  )`;
+
+const migrationsDir = path.join(here, '..', 'db', 'migrations');
+let files = [];
+try {
+  files = (await readdir(migrationsDir))
+    .filter((f) => /^\d+_.+\.sql$/i.test(f))
+    .sort();
+} catch {
+  files = [];
+}
+
+for (const file of files) {
+  const id = file.replace(/\.sql$/i, '');
+  const [exists] = await sql`select 1 from schema_migrations where id = ${id}`;
+  if (exists) continue;
+  const body = await readFile(path.join(migrationsDir, file), 'utf8');
+  await sql.begin(async (tx) => {
+    await tx.unsafe(body);
+    await tx`insert into schema_migrations (id) values (${id})`;
+  });
+  console.log(`Migration aplicada: ${id}`);
+}
+
 await seedBase(sql);
 
-// Promove os e-mails de ADMIN_EMAILS a administradores (cria o usuário se não existir)
+// ADMIN_EMAILS: cria o usuário como admin se ainda não existir.
+// Não sobrescreve o papel de quem já existe (ex.: rebaixado em Painel › Equipe).
 const admins = (process.env.ADMIN_EMAILS || '')
-  .split(',')
+  .split(/[,;]/)
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 for (const email of admins) {
   await sql`insert into users (email, role) values (${email}, 'admin')
-            on conflict (email) do update set role = 'admin'`;
+            on conflict (email) do nothing`;
 }
 
-console.log(`Banco pronto. Administradores: ${admins.length ? admins.join(', ') : '(nenhum em ADMIN_EMAILS)'}`);
+console.log(`Banco pronto. Administradores em ADMIN_EMAILS: ${admins.length ? admins.join(', ') : '(nenhum)'}`);
 await sql.end();

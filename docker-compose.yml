@@ -26,6 +26,7 @@ services:
       APP_URL: ${APP_URL:?defina APP_URL, ex. https://mapacultural.franca.sp.gov.br}
       SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET (openssl rand -hex 32)}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      SECRETARIA_NOTIFY_EMAILS: ${SECRETARIA_NOTIFY_EMAILS:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
