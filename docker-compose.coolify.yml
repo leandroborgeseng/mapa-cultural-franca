@@ -1,0 +1,48 @@
+# Versão para o Coolify (Docker Compose Location: /docker-compose.coolify.yml)
+# O Coolify gera sozinho: domínio (SERVICE_URL_APP), usuário e senha do banco e o segredo de sessão.
+# Você só preenche na aba Environment Variables: ADMIN_EMAILS, DEMO_MODE, DEMO_CODE (e SMTP_* quando houver).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=mapacultural
+      - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d mapacultural"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Domínio do site na porta 3000 do container (o proxy do Coolify cuida do resto)
+      - SERVICE_URL_APP_3000
+      - APP_URL=${SERVICE_URL_APP}
+      - DATABASE_URL=postgres://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@db:5432/mapacultural
+      - SESSION_SECRET=${SERVICE_PASSWORD_64_SESSION}
+      - ADMIN_EMAILS=${ADMIN_EMAILS}
+      - DEMO_MODE=${DEMO_MODE:-true}
+      - DEMO_CODE=${DEMO_CODE}
+      - PRAZO_ANALISE_DIAS=${PRAZO_ANALISE_DIAS:-5}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+    volumes:
+      - uploads:/data/uploads
+
+volumes:
+  pgdata:
+  uploads:
