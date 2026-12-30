@@ -45,8 +45,8 @@ export default async function Painel({ searchParams }: { searchParams: Promise<R
       {sp.feito && <div className="ok" role="status">Decisão registrada. A pessoa foi avisada por e-mail.</div>}
       <section aria-label="Indicadores" className="grid g-tiles" style={{ gap: 12 }}>
         <div className="tile"><span className="small muted" style={{ fontWeight: 600 }}>Aguardando análise</span><span className="val">{counts.pendentes}</span><span className="xs muted">{k.atrasados} há mais de 3 dias</span></div>
-        <div className="tile"><span className="small muted" style={{ fontWeight: 600 }}>Esperando ajuste do artista</span><span className="val" style={{ color: 'var(--amber)' }}>{counts.ajuste}</span><span className="xs muted">avisados por e-mail</span></div>
-        <div className="tile"><span className="small muted" style={{ fontWeight: 600 }}>Aprovados neste mês</span><span className="val" style={{ color: 'var(--green)' }}>{k.aprovados_mes}</span><span className="xs muted">{k.recusados_mes} recusados</span></div>
+        <div className="tile"><span className="small muted" style={{ fontWeight: 600 }}>Esperando ajuste do artista</span><span className="val" style={{ color: 'var(--warn-ink)' }}>{counts.ajuste}</span><span className="xs muted">avisados por e-mail</span></div>
+        <div className="tile"><span className="small muted" style={{ fontWeight: 600 }}>Aprovados neste mês</span><span className="val" style={{ color: 'var(--ok-ink)' }}>{k.aprovados_mes}</span><span className="xs muted">{k.recusados_mes} recusados</span></div>
         <div className="tile"><span className="small muted" style={{ fontWeight: 600 }}>Tempo médio de análise</span><span className="val">{k.media_dias ?? '—'}{k.media_dias ? ' dia(s)' : ''}</span><span className="xs muted">últimos 90 dias</span></div>
       </section>
 

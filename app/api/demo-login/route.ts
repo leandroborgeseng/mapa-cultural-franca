@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { demoRedirectPath, ensureDemoUser, startSession, type DemoRole } from '@/lib/auth';
+import { absoluteUrl, forwardedFrom, resolvePublicOrigin } from '@/lib/public-url';
 
 const ROLES = new Set<DemoRole>(['admin', 'moderator', 'user']);
 
@@ -20,5 +21,11 @@ export async function POST(req: Request) {
   const user = await ensureDemoUser(role);
   await startSession(user.id);
   const dest = demoRedirectPath(user, body.voltar);
-  return NextResponse.redirect(new URL(dest, req.url), 303);
+  const fwd = forwardedFrom(req.headers);
+  // Nunca usar req.url (pode ser 0.0.0.0 / host interno do bind).
+  const origin = resolvePublicOrigin({
+    forwardedHost: fwd.forwardedHost,
+    forwardedProto: fwd.forwardedProto,
+  });
+  return NextResponse.redirect(absoluteUrl(dest, origin), 303);
 }

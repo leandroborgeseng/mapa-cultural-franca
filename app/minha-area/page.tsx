@@ -7,6 +7,7 @@ import { sql } from '@/lib/db';
 import { allBairros, profileByUser } from '@/lib/profiles';
 import { STATUS_LABEL, kindShort } from '@/lib/options';
 import { PRAZO, fmtDate, fmtInt } from '@/lib/util';
+import { cadastroCtaHref, cadastroCtaLabel } from '@/lib/cadastro-ui';
 import { logout } from '../entrar/actions';
 
 export const metadata: Metadata = { title: 'Minha área', robots: { index: false } };
@@ -45,6 +46,8 @@ export default async function MinhaArea({ searchParams }: { searchParams: Promis
   const tone = TONE[status];
   const hasUnsent = !!p?.published && p.status === 'draft';
   const shown = p?.published || p?.draft;
+  const ctaLabel = p ? cadastroCtaLabel(p.status, !!p.published) : 'Continuar cadastro';
+  const ctaHref = p ? cadastroCtaHref(p.status) : '/minha-area/cadastro?etapa=1';
 
   return (
     <>
@@ -55,8 +58,13 @@ export default async function MinhaArea({ searchParams }: { searchParams: Promis
             <h1>Minha área</h1>
             <span className="muted small">Você entrou como {user.email}</span>
           </div>
-          <div className="row-sm">
-            <Link href="/minha-area/dados" className="btn btn-plain btn-sm">Meus dados (LGPD)</Link>
+          <div className="row-sm" style={{ alignItems: 'flex-end' }}>
+            <div className="stack" style={{ gap: 2, alignItems: 'flex-end' }}>
+              <Link href="/minha-area/dados" className="btn btn-plain btn-sm">Meus dados e privacidade</Link>
+              <span className="xs muted" style={{ maxWidth: 220, textAlign: 'right' }}>
+                Baixar, corrigir ou excluir seus dados
+              </span>
+            </div>
             <form action={logout}><button className="btn btn-plain btn-sm">Sair</button></form>
           </div>
         </div>
@@ -79,11 +87,16 @@ export default async function MinhaArea({ searchParams }: { searchParams: Promis
                 <span className={`chip ${tone.chip}`} style={{ alignSelf: 'flex-start', fontSize: 13 }}>{STATUS_LABEL[status]}</span>
                 <h2 style={{ fontSize: 22 }}>{tone.title}</h2>
                 <p style={{ color: 'var(--text)' }}>{tone.text}</p>
+                {p.status === 'pending' && (
+                  <p className="small" style={{ margin: 0, color: 'var(--ink-2)' }}>
+                    Se faltar algo, você recebe um e-mail e o botão Editar cadastro aparece aqui.
+                  </p>
+                )}
                 {hasUnsent && <div className="info">Você tem alterações salvas que ainda não foram enviadas para análise.</div>}
                 {p.status === 'pending' && p.published && <div className="info">Suas alterações estão em análise. A versão aprovada continua no ar.</div>}
                 {(p.status === 'changes_requested' || p.status === 'rejected') && p.last_message && (
                   <div className="card card-tight stack" style={{ gap: 6, borderColor: 'var(--warn-line)' }}>
-                    <span className="xs" style={{ fontWeight: 700, color: 'var(--amber)' }}>Mensagem da Secretaria de Cultura</span>
+                    <span className="xs" style={{ fontWeight: 700, color: 'var(--warn-ink)' }}>Mensagem da Secretaria de Cultura</span>
                     <p style={{ whiteSpace: 'pre-line' }}>{p.last_message}</p>
                   </div>
                 )}
@@ -94,9 +107,9 @@ export default async function MinhaArea({ searchParams }: { searchParams: Promis
                   ) : hasUnsent || p.status === 'draft' ? (
                     <Link href="/minha-area/cadastro?etapa=5" className="btn">Revisar e enviar</Link>
                   ) : null}
-                  <Link href="/minha-area/cadastro?etapa=1" className="btn btn-outline">{p.published ? 'Editar perfil' : 'Continuar cadastro'}</Link>
+                  <Link href={ctaHref} className="btn btn-outline">{ctaLabel}</Link>
                 </div>
-                {p.hidden && <div className="notice">Seu perfil está escondido e não aparece no site. Você pode reexibir em “Meus dados”.</div>}
+                {p.hidden && <div className="notice">Seu perfil está escondido e não aparece no site. Você pode reexibir em “Meus dados e privacidade”.</div>}
               </section>
 
               {p.published && (
@@ -124,15 +137,35 @@ export default async function MinhaArea({ searchParams }: { searchParams: Promis
             {shown && (
               <aside className="side stack" style={{ gap: 10 }}>
                 <span className="small muted" style={{ fontWeight: 600 }}>{p.published ? 'Como seu perfil aparece na busca' : 'Prévia do seu cartão na busca'}</span>
-                <div className="pcard">
-                  <div className="who">
-                    <Avatar name={shown.name || '?'} photo={shown.avatar} seed={p.id} />
-                    <span className="stack" style={{ gap: 0 }}>
-                      <span className="nm">{shown.name || 'Seu nome'}</span>
-                      <span className="xs muted">{kindShort(shown.kind)} · {bairros.find((b) => b.id === shown.neighborhood_id)?.name || 'Bairro'}</span>
-                    </span>
+                <div className="pcard" style={{ padding: 0, overflow: 'hidden' }}>
+                  {shown.cover ? (
+                    <img src={`/media/${shown.cover}_t.webp`} alt="" style={{ width: '100%', height: 72, objectFit: 'cover', display: 'block' }} />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        height: 72,
+                        background: 'linear-gradient(90deg, var(--surface-2), var(--brand-soft))',
+                        display: 'grid',
+                        placeItems: 'center',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: 'var(--muted)',
+                      }}
+                    >
+                      Capa do perfil
+                    </div>
+                  )}
+                  <div className="stack" style={{ gap: 10, padding: 16 }}>
+                    <div className="who">
+                      <Avatar name={shown.name || '?'} photo={shown.avatar} seed={p.id} />
+                      <span className="stack" style={{ gap: 0 }}>
+                        <span className="nm">{shown.name || 'Seu nome'}</span>
+                        <span className="xs muted">{kindShort(shown.kind)} · {bairros.find((b) => b.id === shown.neighborhood_id)?.name || 'Bairro'}</span>
+                      </span>
+                    </div>
+                    <span className="bio">{shown.tagline || 'Sua frase de apresentação aparece aqui.'}</span>
                   </div>
-                  <span className="bio">{shown.tagline || 'Sua frase de apresentação aparece aqui.'}</span>
                 </div>
               </aside>
             )}
