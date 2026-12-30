@@ -510,6 +510,16 @@ legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
   color: var(--brand-hover);
   border-color: var(--brand);
 }
+.pillcheck.is-disabled,
+.pillcheck:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.field-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger-ink);
+}
 
 /* Tabelas */
 .tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-card); }

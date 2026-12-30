@@ -91,8 +91,9 @@ export async function saveStep(form: FormData) {
   if (changed) await touchDraft(p, d, priv);
 
   if (errors.length) redirect(`/minha-area/cadastro?etapa=${step}&erro=${errors.join(',')}`);
+  // Continuar / Voltar (e legado "salvar") já gravam o rascunho; sempre sinaliza horário salvo.
   const next = go === 'voltar' ? Math.max(1, step - 1) : go === 'salvar' ? step : Math.min(5, step + 1);
-  redirect(`/minha-area/cadastro?etapa=${next}${go === 'salvar' ? '&salvo=1' : ''}`);
+  redirect(`/minha-area/cadastro?etapa=${next}&salvo=1`);
 }
 
 export async function submitForReview(form: FormData) {

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getUser } from '@/lib/auth';
-import { logout, logoutToEntrar } from '@/app/entrar/actions';
+import { logoutToEntrar } from '@/app/entrar/actions';
 import { DEMO_MODE } from '@/lib/util';
 
 const ROLE_LABEL: Record<string, string> = {
@@ -27,11 +27,7 @@ export default async function DemoSwitcher() {
               Trocar perfil
             </button>
           </form>
-          <form action={logout} style={{ display: 'inline' }}>
-            <button type="submit" className="linkbtn" style={{ fontSize: 14, fontWeight: 700, color: 'inherit' }}>
-              Sair
-            </button>
-          </form>
+          {/* Sair fica só na área logada (Minha área / Painel) para não duplicar com o banner. */}
         </>
       ) : (
         <Link href="/entrar" className="small" style={{ fontWeight: 700, color: 'inherit' }}>

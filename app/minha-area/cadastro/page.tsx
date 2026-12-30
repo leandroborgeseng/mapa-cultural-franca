@@ -6,8 +6,13 @@ import { allBairros, allLanguages, ensureProfile, missingForSubmit } from '@/lib
 import { CONTACTS, KINDS, OFFERS, offerLabel } from '@/lib/options';
 import { MAX_PHOTOS } from '@/lib/uploads';
 import { PRAZO, maskDoc } from '@/lib/util';
+import { formatDraftSavedAt } from '@/lib/cadastro-ui';
 import { saveStep, submitForReview } from '../actions';
 import PhotoManager from './PhotoManager';
+import DocField from './DocField';
+import LanguagePicker from './LanguagePicker';
+import BioField from './BioField';
+import UnsavedGuard from './UnsavedGuard';
 
 export const metadata: Metadata = { title: 'Meu cadastro', robots: { index: false } };
 
@@ -15,7 +20,7 @@ const STEPS = ['Quem é você', 'O que você faz', 'Seu trabalho', 'Contatos', '
 const ERRORS: Record<string, string> = {
   doc: 'O CPF ou CNPJ não é válido. Confira os números.',
   neighborhood: 'O bairro selecionado não é válido. Escolha um bairro da lista.',
-  langs: 'Escolha no máximo 3 linguagens. Guardamos as 3 primeiras.',
+  langs: 'Escolha no máximo 3 linguagens.',
   terms: 'Para enviar, é preciso aceitar os termos de uso e a política de privacidade.',
   faltando: 'Ainda falta preencher alguns itens. Veja a lista abaixo.',
   c_whatsapp: 'O WhatsApp precisa ter DDD e número (10 ou 11 dígitos).',
@@ -32,51 +37,86 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
   const d = p.draft;
   const priv = p.private;
   const step = Math.min(5, Math.max(1, Number(sp.etapa) || 1));
+  const viewOnly = sp.leitura === '1';
   const [langs, bairros] = await Promise.all([allLanguages(), allBairros()]);
   const errs = (sp.erro || '').split(',').filter((e) => ERRORS[e]);
   const missing = missingForSubmit(d, priv);
   const locked = p.status === 'pending';
+  const draftSavedLabel = sp.salvo === '1' ? formatDraftSavedAt(p.updated_at) : null;
+
+  const reviewBlock = (
+    <div className="kv" style={{ padding: 14, borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--line)' }}>
+      <span>Tipo</span><span>{KINDS[d.kind || 'pessoa']}</span>
+      <span>Nome artístico</span><span><strong>{d.name || '—'}</strong></span>
+      <span>Nome completo</span><span>{priv.legal_name || '—'}</span>
+      <span>CPF/CNPJ</span><span>{priv.doc ? maskDoc(priv.doc) : '—'}</span>
+      <span>Bairro</span><span>{bairros.find((b) => b.id === d.neighborhood_id)?.name || '—'}</span>
+      <span>Linguagens</span><span>{langs.filter((l) => d.languages?.includes(l.id)).map((l) => l.name).join(', ') || '—'}</span>
+      <span>Frase</span><span>{d.tagline || '—'}</span>
+      <span>Oferece</span><span>{d.offers?.map(offerLabel).join(', ') || '—'}</span>
+      <span>Fotos e vídeo</span><span>{d.photos?.length || 0} foto(s){d.video ? ' · 1 vídeo' : ''}</span>
+      <span>Contatos públicos</span>
+      <span>{CONTACTS.filter((c) => d.contacts?.[c.key]?.pub).map((c) => c.label).join(', ') || '—'}</span>
+    </div>
+  );
 
   return (
     <>
       <SiteHeader />
       <main id="conteudo" className="container narrow page stack" style={{ gap: 18 }}>
         <div className="stack" style={{ gap: 4 }}>
-          <Link href="/minha-area" className="small">‹ Voltar para Minha área</Link>
-          <h1>{p.published ? 'Editar meu perfil' : 'Seu cadastro no Mapa Cultural'}</h1>
+          <Link href="/minha-area" className="small" data-unsaved-guard>
+            ‹ Voltar para Minha área
+          </Link>
+          <h1>{viewOnly ? 'O que você enviou' : p.published ? 'Editar meu perfil' : 'Seu cadastro no Mapa Cultural'}</h1>
           <span className="muted">
-            {p.published
-              ? 'Sua versão aprovada continua no ar enquanto a Secretaria analisa as alterações.'
-              : 'Leva uns 10 minutos. Tudo é salvo ao passar de etapa: você pode parar e continuar depois.'}
+            {viewOnly
+              ? 'Revisão somente leitura do cadastro enviado para análise.'
+              : p.published
+                ? 'Sua versão aprovada continua no ar enquanto a Secretaria analisa as alterações.'
+                : 'Leva uns 10 minutos. Tudo é salvo ao Continuar ou Voltar: você pode parar e continuar depois.'}
           </span>
         </div>
 
-        {locked && (
+        {locked && !viewOnly && (
           <div className="info">Seu cadastro está em análise. Se mudar algo agora, ele sai da fila e você precisa reenviar.</div>
         )}
 
-        <ol className="steps" aria-label="Etapas do cadastro">
-          {STEPS.map((s, i) => {
-            const n = i + 1;
-            return (
-              <li key={s} className={n === step ? 'cur' : n < step ? 'done' : ''}>
-                <span className="bar" />
-                <Link href={`/minha-area/cadastro?etapa=${n}`} aria-current={n === step ? 'step' : undefined}>
-                  {n}.<span className="lbl"> {s}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        {!viewOnly && (
+          <ol className="steps" aria-label="Etapas do cadastro">
+            {STEPS.map((s, i) => {
+              const n = i + 1;
+              return (
+                <li key={s} className={n === step ? 'cur' : n < step ? 'done' : ''}>
+                  <span className="bar" />
+                  <Link href={`/minha-area/cadastro?etapa=${n}`} aria-current={n === step ? 'step' : undefined} data-unsaved-guard>
+                    {n}.<span className="lbl"> {s}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
         {errs.map((e) => (
           <div key={e} className="err" role="alert">{ERRORS[e]}</div>
         ))}
-        {sp.salvo && <div className="ok" role="status">Salvo.</div>}
+        <UnsavedGuard draftSavedLabel={draftSavedLabel} />
 
         <section className="card stack" style={{ gap: 18 }}>
-          {step < 5 ? (
-            <form action={saveStep} className="stack" style={{ gap: 18 }}>
+          {viewOnly ? (
+            <div className="stack" style={{ gap: 18 }}>
+              <h2>Revisão do envio</h2>
+              {reviewBlock}
+              <div className="row between center" style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+                <Link className="btn btn-plain" href="/minha-area">Voltar para Minha área</Link>
+                {(p.status === 'changes_requested' || p.status === 'rejected') && (
+                  <Link className="btn" href="/minha-area/cadastro?etapa=1">Editar cadastro</Link>
+                )}
+              </div>
+            </div>
+          ) : step < 5 ? (
+            <form action={saveStep} className="stack" style={{ gap: 18 }} data-draft-form>
               <input type="hidden" name="etapa" value={step} />
 
               {step === 1 && (
@@ -100,10 +140,7 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
                       Nome completo ou razão social <span className="hint">Não aparece no site.</span>
                       <input className="input" name="legal_name" defaultValue={priv.legal_name} maxLength={120} required autoComplete="name" />
                     </label>
-                    <label className="f">
-                      CPF ou CNPJ <span className="hint">Não aparece no site. Serve para a Secretaria confirmar a identidade e evitar cadastros duplicados.</span>
-                      <input className="input" name="doc" defaultValue={priv.doc} inputMode="numeric" maxLength={20} required placeholder={priv.doc ? maskDoc(priv.doc) : '000.000.000-00'} />
-                    </label>
+                    <DocField defaultValue={priv.doc || ''} />
                     <label className="f">
                       Bairro onde atua <span className="hint">No mapa aparece só o bairro, nunca o endereço.</span>
                       <select className="input" name="neighborhood_id" defaultValue={d.neighborhood_id ?? ''} required>
@@ -125,26 +162,12 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
               {step === 2 && (
                 <>
                   <h2>2. O que você faz</h2>
-                  <fieldset>
-                    <legend>Linguagens (até 3)</legend>
-                    <div className="row-sm">
-                      {langs.map((l) => (
-                        <label key={l.id} className="pillcheck">
-                          <input type="checkbox" name="languages" value={l.id} defaultChecked={d.languages?.includes(l.id)} />
-                          {l.name}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
+                  <LanguagePicker languages={langs} defaultSelected={d.languages || []} />
                   <label className="f">
                     Em uma frase, o que você faz <span className="hint">Ex.: Cantora e violonista · MPB, samba e bossa nova</span>
                     <input className="input" name="tagline" defaultValue={d.tagline} maxLength={120} />
                   </label>
-                  <label className="f">
-                    Sobre você e seu trabalho
-                    <span className="hint">Conte sua trajetória, há quanto tempo atua em Franca e onde já se apresentou. Mínimo de 80 caracteres.</span>
-                    <textarea className="input" name="bio" defaultValue={d.bio} maxLength={1500} rows={7} />
-                  </label>
+                  <BioField defaultValue={d.bio || ''} />
                   <fieldset>
                     <legend>Você oferece</legend>
                     <div className="stack" style={{ gap: 2 }}>
@@ -204,7 +227,6 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
                   <span />
                 )}
                 <div className="row-sm">
-                  <button className="btn btn-outline" name="ir" value="salvar">Salvar</button>
                   <button className="btn" name="ir" value="continuar">Continuar</button>
                 </div>
               </div>
@@ -212,19 +234,7 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
           ) : (
             <form action={submitForReview} className="stack" style={{ gap: 18 }}>
               <h2>5. Revise e envie</h2>
-              <div className="kv" style={{ padding: 14, borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--line)' }}>
-                <span>Tipo</span><span>{KINDS[d.kind || 'pessoa']}</span>
-                <span>Nome artístico</span><span><strong>{d.name || '—'}</strong></span>
-                <span>Nome completo</span><span>{priv.legal_name || '—'}</span>
-                <span>CPF/CNPJ</span><span>{priv.doc ? maskDoc(priv.doc) : '—'}</span>
-                <span>Bairro</span><span>{bairros.find((b) => b.id === d.neighborhood_id)?.name || '—'}</span>
-                <span>Linguagens</span><span>{langs.filter((l) => d.languages?.includes(l.id)).map((l) => l.name).join(', ') || '—'}</span>
-                <span>Frase</span><span>{d.tagline || '—'}</span>
-                <span>Oferece</span><span>{d.offers?.map(offerLabel).join(', ') || '—'}</span>
-                <span>Fotos e vídeo</span><span>{d.photos?.length || 0} foto(s){d.video ? ' · 1 vídeo' : ''}</span>
-                <span>Contatos públicos</span>
-                <span>{CONTACTS.filter((c) => d.contacts?.[c.key]?.pub).map((c) => c.label).join(', ') || '—'}</span>
-              </div>
+              {reviewBlock}
               {missing.length > 0 ? (
                 <div className="err stack" style={{ gap: 4 }}>
                   <strong>Antes de enviar, complete:</strong>
@@ -248,7 +258,7 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
                 </>
               )}
               <div className="row between center" style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
-                <Link className="btn btn-plain" href="/minha-area/cadastro?etapa=4">Voltar</Link>
+                <Link className="btn btn-plain" href="/minha-area/cadastro?etapa=4" data-unsaved-guard>Voltar</Link>
                 <button className="btn btn-green" type="submit" disabled={missing.length > 0 || p.status === 'pending'}>
                   {p.status === 'pending' ? 'Já está em análise' : p.published ? 'Enviar alterações para análise' : 'Enviar para análise'}
                 </button>

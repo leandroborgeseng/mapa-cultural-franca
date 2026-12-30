@@ -37,6 +37,53 @@ export default function PhotoManager({ photos, avatar, cover, max }: Props) {
 
   return (
     <div className="stack">
+      <div className="role-legend row-sm" style={{ gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <div className="stack" style={{ gap: 6, alignItems: 'center', minWidth: 120 }}>
+          <span
+            aria-hidden="true"
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: '50%',
+              border: '2px dashed var(--brand)',
+              background: 'var(--brand-soft)',
+              display: 'grid',
+              placeItems: 'center',
+              fontSize: 11,
+              fontWeight: 700,
+              color: 'var(--brand-hover)',
+            }}
+          >
+            Foto
+          </span>
+          <span className="xs muted" style={{ textAlign: 'center', maxWidth: 140 }}>
+            Foto de perfil (círculo no cartão e no perfil)
+          </span>
+        </div>
+        <div className="stack" style={{ gap: 6, alignItems: 'center', minWidth: 160 }}>
+          <span
+            aria-hidden="true"
+            style={{
+              width: 140,
+              height: 48,
+              borderRadius: 8,
+              border: '2px dashed var(--off)',
+              background: 'linear-gradient(90deg, var(--surface-2), var(--brand-soft))',
+              display: 'grid',
+              placeItems: 'center',
+              fontSize: 11,
+              fontWeight: 700,
+              color: 'var(--ink-2)',
+            }}
+          >
+            Capa
+          </span>
+          <span className="xs muted" style={{ textAlign: 'center', maxWidth: 180 }}>
+            Capa (faixa no topo do perfil e na prévia do cartão)
+          </span>
+        </div>
+      </div>
+
       <div
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); upload(e.dataTransfer.files); }}
@@ -54,17 +101,33 @@ export default function PhotoManager({ photos, avatar, cover, max }: Props) {
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 }}>
           {photos.map((id) => (
             <div key={id} className="stack" style={{ gap: 6, border: '1px solid var(--line)', borderRadius: 10, padding: 8, background: 'var(--surface)' }}>
-              <img src={`/media/${id}_t.webp`} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 6 }} />
-              <div className="row-sm">
-                {avatar === id && <span className="chip">Foto de perfil</span>}
-                {cover === id && <span className="chip chip-purple">Capa</span>}
+              <div style={{ position: 'relative' }}>
+                <img src={`/media/${id}_t.webp`} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 6 }} />
+                <div className="row-sm" style={{ position: 'absolute', left: 6, bottom: 6, gap: 4 }}>
+                  {avatar === id && (
+                    <span className="chip" style={{ background: 'var(--surface)', boxShadow: 'var(--sh-sm)' }} title="Foto de perfil">
+                      ● Perfil
+                    </span>
+                  )}
+                  {cover === id && (
+                    <span className="chip chip-purple" style={{ background: 'var(--surface)', boxShadow: 'var(--sh-sm)' }} title="Capa">
+                      ▬ Capa
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="stack" style={{ gap: 2 }}>
                 <button type="button" className="linkbtn xs" style={{ textAlign: 'left' }} onClick={() => act(() => setPhotoRole(id, 'avatar'))}>
-                  {avatar === id ? 'Deixar de usar como foto de perfil' : 'Usar como foto de perfil'}
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: '50%', border: '1.5px solid currentColor', display: 'inline-block' }} />
+                    {avatar === id ? 'Deixar de usar como foto de perfil' : 'Usar como foto de perfil'}
+                  </span>
                 </button>
                 <button type="button" className="linkbtn xs" style={{ textAlign: 'left' }} onClick={() => act(() => setPhotoRole(id, 'cover'))}>
-                  {cover === id ? 'Deixar de usar como capa' : 'Usar como capa'}
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span aria-hidden="true" style={{ width: 22, height: 12, borderRadius: 2, border: '1.5px solid currentColor', display: 'inline-block' }} />
+                    {cover === id ? 'Deixar de usar como capa' : 'Usar como capa'}
+                  </span>
                 </button>
                 <button type="button" className="linkbtn xs" style={{ textAlign: 'left', color: 'var(--red)' }} onClick={() => { if (confirm('Remover esta foto?')) act(() => removePhoto(id)); }}>
                   Remover

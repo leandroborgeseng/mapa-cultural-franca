@@ -5,7 +5,7 @@ import { requireUser } from '@/lib/auth';
 import { profileByUser } from '@/lib/profiles';
 import { deleteAccount, setHidden } from '../actions';
 
-export const metadata: Metadata = { title: 'Meus dados', robots: { index: false } };
+export const metadata: Metadata = { title: 'Meus dados e privacidade', robots: { index: false } };
 
 export default async function MeusDados({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -16,7 +16,12 @@ export default async function MeusDados({ searchParams }: { searchParams: Promis
       <SiteHeader />
       <main id="conteudo" className="container narrow page stack">
         <Link href="/minha-area" className="small">‹ Voltar para Minha área</Link>
-        <h1>Meus dados (LGPD)</h1>
+        <div className="stack" style={{ gap: 4 }}>
+          <h1>Meus dados e privacidade</h1>
+          <p className="muted" style={{ margin: 0 }}>
+            Aqui você pode baixar, corrigir a visibilidade ou excluir os dados da sua conta no Mapa Cultural.
+          </p>
+        </div>
         {sp.ok && <div className="ok" role="status">Pronto.</div>}
         {sp.erro === 'confirm' && <div className="err" role="alert">Para excluir, digite EXCLUIR em letras maiúsculas.</div>}
 

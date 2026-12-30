@@ -5,6 +5,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import { createHash, randomBytes } from 'node:crypto';
 import { sql } from './db';
 import { APP_URL } from './util';
+import { resolvePublicOrigin } from './public-url';
 import { initialRoleForEmail, parseAdminEmails } from './admin-policy';
 
 export type User = { id: string; email: string; role: 'user' | 'moderator' | 'admin' };
@@ -35,7 +36,8 @@ export async function createLoginLink(email: string): Promise<string> {
              values (${tokenHash}, ${normalized}, now() + interval '30 minutes')`;
   });
   await sql`delete from login_tokens where expires_at < now() - interval '1 day'`;
-  return `${APP_URL}/entrar/verificar?token=${token}`;
+  const origin = resolvePublicOrigin({ allowInternalConfigured: true });
+  return `${origin}/entrar/verificar?token=${token}`;
 }
 
 /** Consome o token e devolve o usuário (criando-o se for o primeiro acesso). */
