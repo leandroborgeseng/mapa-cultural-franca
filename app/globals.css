@@ -19,13 +19,13 @@
   --line: #E5EAF1;
   --line-2: #EEF2F8;
 
-  /* Semânticas */
+  /* Semânticas — *-ink para texto (>= 4,5:1 sobre branco); base para fundos/bordas/ícones */
   --ok: #15924E;
-  --ok-ink: #11703B;
+  --ok-ink: #11703B; /* ~6,2:1 sobre #fff */
   --ok-bg: #E5F4EB;
   --ok-line: #BFE4CD;
   --warn: #B5680A;
-  --warn-ink: #8F5207;
+  --warn-ink: #8F5207; /* ~6,2:1 sobre #fff */
   --warn-bg: #FBF0DD;
   --warn-line: #F0D8AE;
   --danger: #D62B2B;

@@ -24,7 +24,7 @@ export default function BioField({ defaultValue = '' }: { defaultValue?: string 
         id="bio-counter"
         className="hint"
         aria-live="polite"
-        style={{ fontWeight: 600, color: ok ? 'var(--ok)' : 'var(--muted)' }}
+        style={{ fontWeight: 600, color: ok ? 'var(--ok-ink)' : 'var(--muted)' }}
       >
         {label}
       </span>

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import SiteHeader from '@/components/SiteHeader';
 import { requireUser } from '@/lib/auth';
 import { allBairros, allLanguages, ensureProfile, missingForSubmit } from '@/lib/profiles';
 import { CONTACTS, KINDS, OFFERS, offerLabel } from '@/lib/options';
 import { MAX_PHOTOS } from '@/lib/uploads';
 import { PRAZO, maskDoc } from '@/lib/util';
-import { formatDraftSavedAt } from '@/lib/cadastro-ui';
+import { formatDraftSavedAt, isPendingReadOnly, pendingReadonlyRedirect } from '@/lib/cadastro-ui';
 import { saveStep, submitForReview } from '../actions';
 import PhotoManager from './PhotoManager';
 import DocField from './DocField';
@@ -38,6 +39,10 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
   const priv = p.private;
   const step = Math.min(5, Math.max(1, Number(sp.etapa) || 1));
   const viewOnly = sp.leitura === '1';
+  // Em análise: qualquer etapa sem leitura=1 vai para a revisão somente leitura.
+  if (isPendingReadOnly(p.status) && !viewOnly) {
+    redirect(pendingReadonlyRedirect());
+  }
   const [langs, bairros] = await Promise.all([allLanguages(), allBairros()]);
   const errs = (sp.erro || '').split(',').filter((e) => ERRORS[e]);
   const missing = missingForSubmit(d, priv);
@@ -78,8 +83,13 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
           </span>
         </div>
 
-        {locked && !viewOnly && (
-          <div className="info">Seu cadastro está em análise. Se mudar algo agora, ele sai da fila e você precisa reenviar.</div>
+        {sp.aviso === 'em_analise' && (
+          <div className="info" role="status">
+            Seu cadastro está em análise. Por enquanto você só pode ver o que foi enviado — a edição volta quando a Secretaria pedir ajustes.
+          </div>
+        )}
+        {locked && viewOnly && (
+          <div className="info">Seu cadastro está em análise. Esta é a revisão do que você enviou (somente leitura).</div>
         )}
 
         {!viewOnly && (

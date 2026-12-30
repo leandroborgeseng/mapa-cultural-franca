@@ -96,7 +96,7 @@ export default async function MinhaArea({ searchParams }: { searchParams: Promis
                 {p.status === 'pending' && p.published && <div className="info">Suas alterações estão em análise. A versão aprovada continua no ar.</div>}
                 {(p.status === 'changes_requested' || p.status === 'rejected') && p.last_message && (
                   <div className="card card-tight stack" style={{ gap: 6, borderColor: 'var(--warn-line)' }}>
-                    <span className="xs" style={{ fontWeight: 700, color: 'var(--amber)' }}>Mensagem da Secretaria de Cultura</span>
+                    <span className="xs" style={{ fontWeight: 700, color: 'var(--warn-ink)' }}>Mensagem da Secretaria de Cultura</span>
                     <p style={{ whiteSpace: 'pre-line' }}>{p.last_message}</p>
                   </div>
                 )}

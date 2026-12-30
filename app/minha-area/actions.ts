@@ -8,11 +8,16 @@ import { sql } from '@/lib/db';
 import { audit, ensureProfile, missingForSubmit, photoIds, profileByUser, touchDraft, type Draft, type Private } from '@/lib/profiles';
 import { CONTACTS, OFFERS, type ContactKey } from '@/lib/options';
 import { onlyDigits, validCNPJ, validCPF } from '@/lib/util';
+import { isPendingReadOnly, pendingReadonlyRedirect } from '@/lib/cadastro-ui';
 import { UPLOAD_DIR } from '@/lib/uploads';
 import { notifyNewSubmission } from '@/lib/notify-secretaria';
 import { resolveNeighborhoodId } from '@/lib/neighborhood-validate';
 
 const str = (f: FormData, k: string, max: number) => String(f.get(k) || '').trim().slice(0, max);
+
+function refuseIfPending(status: string): void {
+  if (isPendingReadOnly(status)) redirect(pendingReadonlyRedirect({ aviso: true }));
+}
 
 function cleanContact(key: ContactKey, raw: string): string {
   const v = raw.trim().slice(0, 200);
@@ -43,6 +48,7 @@ function cleanContact(key: ContactKey, raw: string): string {
 export async function saveStep(form: FormData) {
   const user = await requireUser();
   const p = await ensureProfile(user.id);
+  refuseIfPending(p.status);
   const step = Number(form.get('etapa'));
   const go = String(form.get('ir') || 'continuar');
   const d: Draft = { ...p.draft };
@@ -100,11 +106,11 @@ export async function submitForReview(form: FormData) {
   const user = await requireUser();
   const p = await profileByUser(user.id);
   if (!p) redirect('/minha-area/cadastro');
+  refuseIfPending(p.status);
   if (form.get('terms') !== 'on') redirect('/minha-area/cadastro?etapa=5&erro=terms');
   const priv: Private = { ...p.private, terms_at: new Date().toISOString(), newsletter: form.get('newsletter') === 'on' };
   const miss = missingForSubmit(p.draft, priv);
   if (miss.length) redirect('/minha-area/cadastro?etapa=5&erro=faltando');
-  if (p.status === 'pending') redirect('/minha-area');
   if (p.status === 'approved' && JSON.stringify(p.draft) === JSON.stringify(p.published)) redirect('/minha-area');
   await sql`update profiles set private = ${sql.json(priv as never)}, status = 'pending',
               submitted_at = now(), updated_at = now() where id = ${p.id}`;
@@ -130,6 +136,7 @@ async function ownedPhoto(photoId: string) {
 export async function setPhotoRole(photoId: string, role: 'avatar' | 'cover') {
   const p = await ownedPhoto(photoId);
   if (!p) return;
+  refuseIfPending(p.status);
   const d: Draft = { ...p.draft, [role]: p.draft[role] === photoId ? null : photoId };
   await touchDraft(p, d);
   revalidatePath('/minha-area/cadastro');
@@ -138,6 +145,7 @@ export async function setPhotoRole(photoId: string, role: 'avatar' | 'cover') {
 export async function removePhoto(photoId: string) {
   const p = await ownedPhoto(photoId);
   if (!p) return;
+  refuseIfPending(p.status);
   const d: Draft = {
     ...p.draft,
     photos: (p.draft.photos || []).filter((x) => x !== photoId),

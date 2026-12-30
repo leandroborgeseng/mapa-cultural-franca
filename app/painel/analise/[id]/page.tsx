@@ -81,7 +81,7 @@ export default async function Analise({ params, searchParams }: { params: Promis
                     ⚠ Mesmo CPF/CNPJ em: {dups.map((x, i) => <span key={x.id as string}>{i ? ', ' : ''}<Link href={`/painel/analise/${x.id}`}>{x.name as string}</Link></span>)}
                   </span>
                 ) : (
-                  <span style={{ color: 'var(--green)', fontWeight: 600 }}>Nenhum outro cadastro com este documento</span>
+                  <span style={{ color: 'var(--ok-ink)', fontWeight: 600 }}>Nenhum outro cadastro com este documento</span>
                 )}
               </span>
             </div>

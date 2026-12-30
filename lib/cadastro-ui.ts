@@ -100,3 +100,16 @@ export const LANG_LIMIT_MSG = 'Você já escolheu 3 linguagens. Desmarque uma pa
 export function languageLimitReached(selectedCount: number, limit = LANG_LIMIT): boolean {
   return selectedCount >= limit;
 }
+
+/** Em análise: só revisão somente leitura (sem editar). */
+export const PENDING_READONLY_HREF = '/minha-area/cadastro?etapa=5&leitura=1';
+
+export function isPendingReadOnly(status: string): boolean {
+  return status === 'pending';
+}
+
+/** Destino seguro quando alguém tenta editar/salvar com status Em análise. */
+export function pendingReadonlyRedirect(extra?: { aviso?: boolean }): string {
+  const base = PENDING_READONLY_HREF;
+  return extra?.aviso ? `${base}&aviso=em_analise` : base;
+}

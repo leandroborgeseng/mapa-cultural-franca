@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { getUser } from '@/lib/auth';
 import { sql } from '@/lib/db';
+import { isPendingReadOnly } from '@/lib/cadastro-ui';
 import { ensureProfile, touchDraft } from '@/lib/profiles';
 import { MAX_BYTES, MAX_PHOTOS, UPLOAD_DIR } from '@/lib/uploads';
 import { rateLimit } from '@/lib/util';
@@ -18,6 +19,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Muitos envios em pouco tempo. Tente mais tarde.' }, { status: 429 });
   }
   const p = await ensureProfile(user.id);
+  if (isPendingReadOnly(p.status)) {
+    return NextResponse.json(
+      { error: 'Cadastro em análise: não é possível alterar fotos até a Secretaria pedir ajustes.' },
+      { status: 403 },
+    );
+  }
   const current = p.draft.photos || [];
   if (current.length >= MAX_PHOTOS) {
     return NextResponse.json({ error: `Limite de ${MAX_PHOTOS} fotos atingido.` }, { status: 400 });

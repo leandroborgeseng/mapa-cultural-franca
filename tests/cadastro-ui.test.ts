@@ -6,10 +6,13 @@ import {
   cadastroCtaHref,
   cadastroCtaLabel,
   formatDraftSavedAt,
+  isPendingReadOnly,
   LANG_LIMIT,
   LANG_LIMIT_MSG,
   languageLimitReached,
   maskDocInput,
+  PENDING_READONLY_HREF,
+  pendingReadonlyRedirect,
   validateDocInput,
 } from '../lib/cadastro-ui.ts';
 
@@ -69,5 +72,17 @@ describe('Rascunho salvo às HH:MM', () => {
     const label = formatDraftSavedAt('2024-06-15T18:05:00.000Z');
     assert.equal(label, 'Rascunho salvo às 15:05');
     assert.match(formatDraftSavedAt(new Date()), /^Rascunho salvo às \d{2}:\d{2}$/);
+  });
+});
+
+describe('Edição bloqueada em análise', () => {
+  it('só pending força leitura; draft/ajuste/recusado continuam editáveis', () => {
+    assert.equal(isPendingReadOnly('pending'), true);
+    assert.equal(isPendingReadOnly('draft'), false);
+    assert.equal(isPendingReadOnly('changes_requested'), false);
+    assert.equal(isPendingReadOnly('rejected'), false);
+    assert.equal(isPendingReadOnly('approved'), false);
+    assert.equal(PENDING_READONLY_HREF, '/minha-area/cadastro?etapa=5&leitura=1');
+    assert.equal(pendingReadonlyRedirect({ aviso: true }), '/minha-area/cadastro?etapa=5&leitura=1&aviso=em_analise');
   });
 });

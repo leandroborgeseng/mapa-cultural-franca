@@ -47,7 +47,7 @@ export default function LanguagePicker({
         })}
       </div>
       {atLimit && (
-        <p className="hint" role="status" style={{ marginTop: 8, color: 'var(--amber)', fontWeight: 600 }}>
+        <p className="hint" role="status" style={{ marginTop: 8, color: 'var(--warn-ink)', fontWeight: 600 }}>
           {LANG_LIMIT_MSG}
         </p>
       )}
